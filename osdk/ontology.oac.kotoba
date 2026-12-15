@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-assoc-2910-gbr-smmt
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.smmtvehiclemanufacturingrulecatalog.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-assoc-2910-gbr-smmt")
+  (:iri-base "https://itonami.cloud/ns/smmt-vehicle-manufacturing-rule-catalog#")
+
+  (class :smmt-vehicle-manufacturing-rule-catalog/IndustryRule
+    (:extends [:kotoba/Resource])
+    (:implements [:smmt-vehicle-manufacturing-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :smmt-vehicle-manufacturing-rule-catalog/entityId)
+    (:required [:smmt-vehicle-manufacturing-rule-catalog/entityId :smmt-vehicle-manufacturing-rule-catalog/ruleCode :smmt-vehicle-manufacturing-rule-catalog/ruleTitle :smmt-vehicle-manufacturing-rule-catalog/ruleBody :smmt-vehicle-manufacturing-rule-catalog/effectiveDate :smmt-vehicle-manufacturing-rule-catalog/isicCode :smmt-vehicle-manufacturing-rule-catalog/isActive])
+    (:invariant "Every IndustryRule.isicCode must equal '2910' and every amend-industry-rule action must produce exactly one RuleHistoryEntry.")
+    (:meaning "Enforces that every IndustryRule must carry a valid ISIC 2910 code and that amendments produce a new RuleHistoryEntry before the rule versio"))
+
+  (class :smmt-vehicle-manufacturing-rule-catalog/ComplianceFact
+    (:extends [:kotoba/Resource])
+    (:implements [:smmt-vehicle-manufacturing-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :smmt-vehicle-manufacturing-rule-catalog/entityId)
+    (:required [:smmt-vehicle-manufacturing-rule-catalog/entityId :smmt-vehicle-manufacturing-rule-catalog/factHash :smmt-vehicle-manufacturing-rule-catalog/complianceStatus :smmt-vehicle-manufacturing-rule-catalog/verificationDate :smmt-vehicle-manufacturing-rule-catalog/evidenceReference :smmt-vehicle-manufacturing-rule-catalog/isVerified])
+    (:invariant "Every ComplianceFact must have at least one linked AuditLedgerRecord, and AuditLedgerRecord.isImmutable must be true once sealed.")
+    (:meaning "Guarantees that every ComplianceFact is linked to at least one AuditLedgerRecord and that sealed records cannot be modified."))
+
+  (class :smmt-vehicle-manufacturing-rule-catalog/ManufacturingEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:smmt-vehicle-manufacturing-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :smmt-vehicle-manufacturing-rule-catalog/entityId)
+    (:required [:smmt-vehicle-manufacturing-rule-catalog/entityId :smmt-vehicle-manufacturing-rule-catalog/legalName :smmt-vehicle-manufacturing-rule-catalog/countryCode :smmt-vehicle-manufacturing-rule-catalog/registrationNumber :smmt-vehicle-manufacturing-rule-catalog/foundedYear :smmt-vehicle-manufacturing-rule-catalog/isSmmtMember])
+    (:invariant "ManufacturingEntity.countryCode must be a valid ISO 3166 alpha-3 code and isSmmtMember must be false until enrollment is confirmed.")
+    (:meaning "Ensures that ManufacturingEntity records carry valid ISO 3166 country codes and that SMMT membership status is consistent with enrollment da"))
+
+  (class :smmt-vehicle-manufacturing-rule-catalog/RuleHistoryEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:smmt-vehicle-manufacturing-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :smmt-vehicle-manufacturing-rule-catalog/entityId)
+    (:required [:smmt-vehicle-manufacturing-rule-catalog/entityId :smmt-vehicle-manufacturing-rule-catalog/changeType :smmt-vehicle-manufacturing-rule-catalog/changeDate :smmt-vehicle-manufacturing-rule-catalog/previousVersion :smmt-vehicle-manufacturing-rule-catalog/newVersion :smmt-vehicle-manufacturing-rule-catalog/rationale])
+    (:invariant "Every ActionType invocation must produce exactly one AuditLedgerRecord with a computed ledgerHash.")
+    (:meaning "Requires that all governance actions (rule registration, amendment, compliance verification, entity enrollment) produce corresponding AuditL"))
+
+  (class :smmt-vehicle-manufacturing-rule-catalog/AuditLedgerRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:smmt-vehicle-manufacturing-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :smmt-vehicle-manufacturing-rule-catalog/entityId)
+    (:required [:smmt-vehicle-manufacturing-rule-catalog/entityId :smmt-vehicle-manufacturing-rule-catalog/actionType :smmt-vehicle-manufacturing-rule-catalog/actorId :smmt-vehicle-manufacturing-rule-catalog/occurredAt :smmt-vehicle-manufacturing-rule-catalog/ledgerHash :smmt-vehicle-manufacturing-rule-catalog/isImmutable])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable ledger entry recording governance actions and state transitions for traceability."))
+
+  (relation :smmt-vehicle-manufacturing-rule-catalog/ruleGovernsEntity
+    (:from :smmt-vehicle-manufacturing-rule-catalog/IndustryRule)
+    (:to :smmt-vehicle-manufacturing-rule-catalog/ManufacturingEntity)
+    (:foreign-key :smmt-vehicle-manufacturing-rule-catalog/entityId))
+
+  (relation :smmt-vehicle-manufacturing-rule-catalog/entityHasComplianceFact
+    (:from :smmt-vehicle-manufacturing-rule-catalog/ManufacturingEntity)
+    (:to :smmt-vehicle-manufacturing-rule-catalog/ComplianceFact)
+    (:foreign-key :smmt-vehicle-manufacturing-rule-catalog/entityId))
+
+  (relation :smmt-vehicle-manufacturing-rule-catalog/ruleHasHistory
+    (:from :smmt-vehicle-manufacturing-rule-catalog/IndustryRule)
+    (:to :smmt-vehicle-manufacturing-rule-catalog/RuleHistoryEntry)
+    (:foreign-key :smmt-vehicle-manufacturing-rule-catalog/entityId))
+
+  (relation :smmt-vehicle-manufacturing-rule-catalog/complianceFactRecordedInLedger
+    (:from :smmt-vehicle-manufacturing-rule-catalog/ComplianceFact)
+    (:to :smmt-vehicle-manufacturing-rule-catalog/AuditLedgerRecord)
+    (:foreign-key :smmt-vehicle-manufacturing-rule-catalog/entityId))
+
+  (relation :smmt-vehicle-manufacturing-rule-catalog/entitySubjectToRule
+    (:from :smmt-vehicle-manufacturing-rule-catalog/ManufacturingEntity)
+    (:to :smmt-vehicle-manufacturing-rule-catalog/IndustryRule)
+    (:foreign-key :smmt-vehicle-manufacturing-rule-catalog/entityId))
+
+  (action :smmt-vehicle-manufacturing-rule-catalog/register-industry-rule
+    (:target :smmt-vehicle-manufacturing-rule-catalog/IndustryRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new industry rule in the SMMT catalog with mandatory ISIC 2910 alignment and effective date validation."))
+
+  (action :smmt-vehicle-manufacturing-rule-catalog/verify-compliance-fact
+    (:target :smmt-vehicle-manufacturing-rule-catalog/ComplianceFact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a compliance fact as independently verified, triggering an audit ledger record creation."))
+
+  (action :smmt-vehicle-manufacturing-rule-catalog/amend-industry-rule
+    (:target :smmt-vehicle-manufacturing-rule-catalog/IndustryRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Apply an amendment to an existing industry rule, creating a RuleHistoryEntry and updating the active version."))
+
+  (action :smmt-vehicle-manufacturing-rule-catalog/seal-audit-ledger-record
+    (:target :smmt-vehicle-manufacturing-rule-catalog/AuditLedgerRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Seal an audit ledger record as immutable, preventing further modification and computing the final ledger hash."))
+
+  (action :smmt-vehicle-manufacturing-rule-catalog/enroll-manufacturing-entity
+    (:target :smmt-vehicle-manufacturing-rule-catalog/ManufacturingEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enroll a new motor vehicle manufacturing entity into the SMMT assessment scope with ISO 3166 country code validation."))
+
+)
