@@ -1,21 +1,16 @@
-export {
-  amendIndustryRule,
-  enrollManufacturingEntity,
-  registerIndustryRule,
-  sealAuditLedgerRecord,
-  verifyComplianceFact,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  AuditLedgerRecord,
-  ComplianceFact,
-  IndustryRule,
-  ManufacturingEntity,
-  RuleHistoryEntry,
+  Assoc2910GbrSmmtConceptNode,
+  Assoc2910GbrSmmtCrosswalkEdge,
+  Assoc2910GbrSmmtReceipt,
+  Assoc2910GbrSmmtSchemeEntry,
+  RepositoryAnchor,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
